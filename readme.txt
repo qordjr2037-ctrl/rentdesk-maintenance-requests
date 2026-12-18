@@ -1,4 +1,5 @@
 === RentDesk Maintenance Requests ===
+Contributors: qordjr2037
 Tags: maintenance request, property management, landlord, work order, tenant
 Requires at least: 6.0
 Tested up to: 7.2

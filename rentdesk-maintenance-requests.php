@@ -101,8 +101,12 @@ function rdmr_register() {
 function rdmr_form_shortcode() {
 	$s   = rdmr_settings();
 	$out = '';
-	if ( isset( $_GET['rdmr_ref'] ) ) {
-		$out .= '<p class="rdmr-ok">' . esc_html( sprintf( __( 'Request received. Reference #%d. We will contact you soon.', 'rentdesk-maintenance-requests' ), absint( $_GET['rdmr_ref'] ) ) ) . '</p>';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only reference number shown after our own redirect; nothing is saved.
+	$ref = isset( $_GET['rdmr_ref'] ) ? absint( wp_unslash( $_GET['rdmr_ref'] ) ) : 0;
+	if ( $ref ) {
+		/* translators: %d: maintenance request reference number. */
+		$msg  = __( 'Request received. Reference #%d. We will contact you soon.', 'rentdesk-maintenance-requests' );
+		$out .= '<p class="rdmr-ok">' . esc_html( sprintf( $msg, $ref ) ) . '</p>';
 	}
 	$out .= '<form class="rdmr-form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	$out .= '<input type="hidden" name="action" value="rdmr_submit">';
@@ -187,7 +191,11 @@ function rdmr_submit() {
 	if ( is_email( $s['notify_email'] ) ) {
 		wp_mail( $s['notify_email'], $subject, $body );
 	}
-	wp_mail( $email, sprintf( __( 'We received your maintenance request #%d', 'rentdesk-maintenance-requests' ), $id ), sprintf( __( "Thanks. Your request for %1\$s was received.\n\n%2\$s", 'rentdesk-maintenance-requests' ), $unit, $s['emergency_note'] ) );
+	/* translators: %d: maintenance request ID. */
+	$resident_subject = __( 'We received your maintenance request #%d', 'rentdesk-maintenance-requests' );
+	/* translators: 1: unit name or number, 2: emergency instructions set by the manager. */
+	$resident_body = __( "Thanks. Your request for %1\$s was received.\n\n%2\$s", 'rentdesk-maintenance-requests' );
+	wp_mail( $email, sprintf( $resident_subject, $id ), sprintf( $resident_body, $unit, $s['emergency_note'] ) );
 	wp_safe_redirect( add_query_arg( 'rdmr_ref', $id, $back ) );
 	exit;
 }
@@ -321,5 +329,7 @@ function rdmr_export_page() {
 	echo '<div class="wrap"><h1>' . esc_html__( 'Open queue export', 'rentdesk-maintenance-requests' ) . '</h1>';
 	echo '<p>' . esc_html__( 'Open requests as plain text (resident names, emails and phones left out). Copy into a spreadsheet, a vendor email or any triage tool.', 'rentdesk-maintenance-requests' ) . '</p>';
 	echo '<textarea class="large-text code" rows="15" readonly>' . esc_textarea( implode( "\n", $lines ) ) . '</textarea>';
-	echo '<p>' . wp_kses_post( sprintf( __( 'Optional: the hosted RentDesk service can turn this list into vendor work orders and resident replies (first batch free, nothing is sent from this plugin): <a href="%s" target="_blank" rel="noopener">RentDesk</a>.', 'rentdesk-maintenance-requests' ), esc_url( 'https://4eok.185.8.106.224.sslip.io/h/N120?utm_source=wp-plugin' ) ) ) . '</p></div>';
+	/* translators: %s: URL of the hosted RentDesk service. */
+	$hosted = __( 'Optional: the hosted RentDesk service can turn this list into vendor work orders and resident replies (first batch free, nothing is sent from this plugin): <a href="%s" target="_blank" rel="noopener">RentDesk</a>.', 'rentdesk-maintenance-requests' );
+	echo '<p>' . wp_kses_post( sprintf( $hosted, esc_url( 'https://4eok.185.8.106.224.sslip.io/h/N120?utm_source=wp-plugin' ) ) ) . '</p></div>';
 }
